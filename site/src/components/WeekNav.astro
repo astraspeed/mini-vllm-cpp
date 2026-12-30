@@ -1,0 +1,15 @@
+---
+import {weeks, phases, base} from '../data'
+const {current} = Astro.props
+---
+<nav class="side" aria-label="Weeks">
+<h4>Course</h4>
+{phases.map(p => (
+  <div class="grp" style={`--accent:${p.color}`}>
+    <h5><i></i>{p.name}</h5>
+    {weeks.filter(w => w.phase.key === p.key).map(w => (
+      <a href={`${base}weeks/${w.slug}/`} aria-current={current === w.slug ? 'page' : undefined}><i>{String(w.week).padStart(2, '0')}</i>{w.title}</a>
+    ))}
+  </div>
+))}
+</nav>

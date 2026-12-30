@@ -1,23 +1,38 @@
 ---
 import Base from '../../layouts/Base.astro'
+import WeekNav from '../../components/WeekNav.astro'
+import Toc from '../../components/Toc.astro'
 import {weeks, base, repo} from '../../data'
 export function getStaticPaths() {
   return weeks.map((w, i) => ({params: {slug: w.slug}, props: {w, prev: weeks[i - 1], next: weeks[i + 1]}}))
 }
 const {w, prev, next} = Astro.props
 const {Content} = w
+const nn = String(w.week).padStart(2, '0')
 ---
-<Base title={`Week ${w.week}: ${w.title}`} description={w.summary}>
-<article>
-<p class="eyebrow">Week {w.week} &nbsp;/&nbsp; {w.lab ? `${w.lab}: ${w.labTitle}` : w.labTitle}</p>
+<Base title={`Week ${w.week}: ${w.title}`} description={w.summary} active="weeks">
+<div class="wrap doc" style={`--accent:${w.phase.color}`}>
+<WeekNav current={w.slug}/>
+<article class="prose">
+<details class="mobile-weeks"><summary>All weeks</summary><WeekNav current={w.slug}/></details>
+<header class="week-hero">
+<span class="big" aria-hidden="true">{nn}</span>
+<span class="kicker">Week {nn} · {w.phase.name}</span>
 <h1>{w.title}</h1>
-<p><span class={'pill ' + w.status}>{w.status === 'lesson' ? 'Full lesson' : 'Outline: full lesson in preparation'}</span></p>
-<p>{w.summary}</p>
-{w.video && <iframe src={`https://www.youtube-nocookie.com/embed/${w.video}`} title={`Week ${w.week} video`} loading="lazy" allowfullscreen></iframe>}
+<p class="sum">{w.summary}</p>
+<div class="meta">
+{w.lab && <span class="chip accent">{w.lab}: {w.labTitle}</span>}
+<span class={'chip ' + w.status}><span class="dot"></span>{w.status === 'lesson' ? 'Full lesson' : 'Outline · lesson in preparation'}</span>
+{w.status === 'lesson' && <span class="chip">≈ {w.minutes} min read</span>}
+</div>
+</header>
+{w.video && <iframe src={`https://www.youtube-nocookie.com/embed/${w.video}`} title={`Week ${w.week} video`} loading="lazy" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:24px"></iframe>}
 <Content/>
-<nav class="prevnext" aria-label="Weeks">
-{prev ? <a href={`${base}weeks/${prev.slug}/`}>← Week {prev.week}: {prev.title}</a> : <a href={`${base}#schedule`}>← Schedule</a>}
-{next ? <a href={`${base}weeks/${next.slug}/`}>Week {next.week}: {next.title} →</a> : <a href={repo}>Course repository ↗</a>}
+<nav class="pn" aria-label="Previous and next week">
+{prev ? <a href={`${base}weeks/${prev.slug}/`}><small>← Week {prev.week}</small><b>{prev.title}</b></a> : <a href={`${base}setup/`}><small>← Before you start</small><b>Setup</b></a>}
+{next ? <a class="next" href={`${base}weeks/${next.slug}/`}><small>Week {next.week} →</small><b>{next.title}</b></a> : <a class="next" href={repo}><small>Finished? →</small><b>Course repository</b></a>}
 </nav>
 </article>
+<Toc headings={w.headings}/>
+</div>
 </Base>

@@ -1,52 +1,142 @@
 ---
 import Base from '../layouts/Base.astro'
-import {weeks, base, repo} from '../data'
+import {weeks, phases, phaseOf, base, repo} from '../data'
+const wk = n => weeks.find(w => w.week === n)
+const link = n => `${base}weeks/${wk(n).slug}/`
+const color = n => phaseOf(n).color
+// The request path through the finished engine, and the week that builds each part.
+const path = [
+  {name: 'HTTP server', what: 'OpenAI-compatible API, streaming', week: 13},
+  {name: 'Tokenizer', what: 'Byte-level BPE, chat templates', week: 3},
+  {name: 'Scheduler', what: 'Continuous batching, chunked prefill', week: 11},
+  {name: 'Model runner', what: 'Batched inputs, CUDA graphs', week: 13},
+  {name: 'CUDA kernels', what: 'GEMM, attention, MoE, norms', week: 4, label: 'Weeks 4–8'},
+  {name: 'Sampler', what: 'Top-k / top-p on the GPU', week: 12},
+]
+const under = [
+  {name: 'Weight loader', what: 'mmap safetensors to the GPU', week: 2},
+  {name: 'Paged KV cache', what: 'Block manager, prefix caching', week: 10, label: 'Weeks 10, 12'},
+  {name: 'Transformer forward', what: 'Granite MoE, then Moonlight MLA', week: 9, label: 'Weeks 9, 14'},
+]
+const tokens = ['The', ' capital', ' of', ' Japan', ' is', ' Tokyo', '.']
 ---
 <Base active="home">
-<section class="hero grid items-center gap-10 lg:grid-cols-2">
-<div><p class="eyebrow">✦ &nbsp; A 15-week university course</p>
-<h1>Build vLLM<br/><span>from scratch.</span></h1>
-<p>Write a complete LLM inference engine in C++ and CUDA, from reading model files to serving many users at once. No CUDA experience needed.</p>
-<div class="flex gap-5 flex-wrap items-center mt-8"><a class="primary" href={base + 'setup/'}>Start with setup →</a><a href="#schedule">See the schedule ↓</a></div></div>
-<div class="demo">
-<div class="flex justify-between items-center"><b>Your engine, week 15</b><small>REAL OUTPUT</small></div>
-<pre><code>$ ./build/generate --model models/moonlight \
-    --chat "What is the capital of Japan?"
-The capital of Japan is Tokyo.
+<div class="wrap">
 
-$ ./build/bench --model models/granite-moe --latency
-decode=5.0 ms/token (≈200 tok/s)</code></pre>
-<p>Every line of it is yours: tokenizer, CUDA kernels, paged KV cache, continuous batching scheduler and an OpenAI-compatible server.</p>
-</div></section>
+<section class="hero">
+<div>
+<span class="badge"><b>OPEN</b>A 15-week course · free and MIT licensed</span>
+<h1>Build vLLM<br/><span class="grad">from scratch.</span></h1>
+<p class="lead">Write a complete LLM inference engine in C++ and CUDA: from reading model files to serving many users at once. Every kernel is yours.</p>
+<div class="ctas"><a class="btn primary" href={base + 'setup/'}>Start the course →</a><a class="btn" href="#schedule">Browse the 15 weeks</a></div>
+<div class="fine"><span>No CUDA experience needed</span><span>Self-paced labs with tests</span><span>Solutions included</span></div>
+</div>
 
-<section id="about" style="margin-top:0">
-<h2>What you will build</h2>
-<div class="grid3">
-<div class="card pad"><small>Weeks 1–3</small><h3>Read a model</h3><p>Memory-map safetensors files, parse configs and write a byte-level BPE tokenizer that matches HuggingFace token for token.</p></div>
-<div class="card pad"><small>Weeks 4–8</small><h3>Learn CUDA by writing kernels</h3><p>From your first kernel to a tensor-core GEMM and a FlashAttention-style attention kernel, each checked against a CPU reference.</p></div>
-<div class="card pad"><small>Week 9</small><h3>Run a real model</h3><p>Wire the kernels into a Mixture-of-Experts transformer (IBM Granite) and reproduce HuggingFace’s output.</p></div>
-<div class="card pad"><small>Weeks 10–13</small><h3>Serve many users</h3><p>PagedAttention, continuous batching, chunked prefill, preemption, prefix caching, CUDA graphs and an HTTP server.</p></div>
-<div class="card pad"><small>Weeks 14–15</small><h3>Capstone: DeepSeek-V3 design</h3><p>Add Moonlight-16B: Multi-head Latent Attention, fine-grained experts and a tiktoken tokenizer, behind the same engine.</p></div>
-<div class="card pad"><small>Every week</small><h3>Measure everything</h3><p>Roofline estimates, benchmarks and profiles. You will know why your engine is as fast as it is.</p></div>
+<div class="term" aria-label="Example output of the finished engine">
+<div class="term-bar"><i></i><i></i><i></i><span>your engine · week 15</span></div>
+<div class="term-body">
+<div class="line"><span class="p">$</span> ./build/generate --model models/moonlight \</div>
+<div class="line">    --chat <span class="s">"What is the capital of Japan?"</span></div>
+<div class="line c" style="margin-top:12px"># streamed by your engine, one token per step</div>
+<div class="tokens" id="toks">{tokens.map(t => <span class="tok">{t}</span>)}</div>
+<div class="line tok-ids">ids 1008 10484 318 10417 387 40484 13 · 8 tokens · finish=stop</div>
+<div class="line" style="margin-top:16px"><span class="p">$</span> ./build/bench --model models/granite-moe --latency</div>
+<div class="line">decode <span class="s">5.0 ms/token</span> · bandwidth floor 4.0 ms</div>
+<div class="meter"><span>roofline</span><span class="bar"><b></b></span><span>80%</span></div>
+<div class="line" style="margin-top:12px"><span class="p">$</span> <span class="cursor"></span></div>
+</div>
 </div>
 </section>
 
-<section id="schedule" style="margin-top:64px;padding-top:38px;border-top:1px solid var(--line)">
-<h2>Schedule</h2>
-<p>One lesson and one lab per week. Labs are self-paced inside the week and graded by automated tests. Weeks marked “outline” have their goals and lab defined; their full lesson text is still being written.</p>
-<table class="schedule">
-<thead><tr><th>Week</th><th>Topic</th><th>Lab</th></tr></thead>
-<tbody>{weeks.map(w => <tr>
-<td>{String(w.week).padStart(2, '0')}</td>
-<td><a href={`${base}weeks/${w.slug}/`}>{w.title}</a> <span class={'pill ' + w.status}>{w.status}</span><p>{w.summary}</p></td>
-<td>{w.lab ?? '—'}<p>{w.labTitle}</p></td>
-</tr>)}</tbody>
-</table>
+<section class="stats" aria-label="Course in numbers">
+<div><b>0</b><span>lines of Python in the engine</span></div>
+<div><b>6.3k</b><span>lines of C++ and CUDA</span></div>
+<div><b>15</b><span>weeks, one lesson each</span></div>
+<div><b>14</b><span>labs, graded by tests</span></div>
+<div><b>2</b><span>real MoE models served</span></div>
 </section>
 
-<section style="margin-top:64px;padding-top:38px;border-top:1px solid var(--line)">
-<h2>Who it is for</h2>
-<p>Upper-level undergraduates and graduate students who are comfortable with C++ (classes, templates, RAII, the STL), basic data structures and linear algebra. You do not need prior CUDA, GPU or machine learning experience: the course teaches what it needs.</p>
-<p>The engine is pure C++20 and CUDA C++. There is no Python, PyTorch, cuBLAS or third-party GPU library anywhere in it. See the <a href={base + 'syllabus/'}>syllabus</a> for hardware, grading and policies, and the <a href={repo}>course repository</a> for the starter code.</p>
+<section class="section">
+<div class="section-head"><span class="kicker">The engine</span><h2>Every box is a week of the course.</h2><p>This is the path a request takes through the engine you build. Nothing is borrowed: no PyTorch, no cuBLAS, no CUTLASS. Click any part to see where you build it.</p></div>
+<div class="engine">
+<div class="flow-cap"><span>request in →</span><span>→ tokens out</span></div>
+<div class="flow"><span class="packet" aria-hidden="true"></span>
+{path.map(n => <a class="node" href={link(n.week)} style={`--accent:${color(n.week)}`}><small>{n.label ?? `Week ${n.week}`}</small><b>{n.name}</b><span>{n.what}</span></a>)}
+</div>
+<div class="flow-under">
+{under.map(n => <a class="node" href={link(n.week)} style={`--accent:${color(n.week)}`}><small>{n.label ?? `Week ${n.week}`}</small><b>{n.name}</b><span>{n.what}</span></a>)}
+</div>
+</div>
 </section>
+
+<section class="section">
+<div class="section-head"><span class="kicker">Five phases</span><h2>From bytes on disk to a production-style server.</h2><p>Each phase ends with something that runs. By week 9 your engine reproduces HuggingFace token for token; by week 13 it serves hundreds of concurrent requests.</p></div>
+<div class="phases">
+{phases.map(p => (
+<div class="phase" style={`--accent:${p.color}`}>
+<span class="wk">{p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]}–${p.weeks[1]}`}</span>
+<h3>{p.name}</h3><p>{p.blurb}</p>
+{(() => { const ws = weeks.filter(w => w.phase.key === p.key), done = ws.filter(w => w.status === 'lesson').length; return (
+<div class="ready"><span class="bar"><b style={`width:${100 * done / ws.length}%`}></b></span><span>{done} of {ws.length} {ws.length === 1 ? 'lesson' : 'lessons'} written</span></div>) })()}
+<a class="go" href={`${base}weeks/${weeks.find(w => w.phase.key === p.key).slug}/`}>Start week {p.weeks[0]} →</a>
+</div>
+))}
+</div>
+</section>
+
+<section class="section" id="schedule">
+<div class="section-head"><span class="kicker">Schedule</span><h2>Fifteen weeks, one lab each.</h2><p>Every week has a lesson and a lab you run against automated tests. Weeks marked “outline” have their goals and lab defined; their full lesson text is being written.</p></div>
+<div class="timeline">
+{phases.map(p => (
+<div class="tl-phase" style={`--accent:${p.color}`}>
+<h3><i></i>{p.name} <span>{p.weeks[0] === p.weeks[1] ? `week ${p.weeks[0]}` : `weeks ${p.weeks[0]}–${p.weeks[1]}`}</span></h3>
+<div class="tl-list">
+{weeks.filter(w => w.phase.key === p.key).map(w => (
+<a class="tl-item" href={`${base}weeks/${w.slug}/`}>
+<span class="tl-num"><small>WEEK</small>{String(w.week).padStart(2, '0')}</span>
+<span><b>{w.title}</b><p>{w.summary}</p></span>
+<span class="tl-meta"><span class={'chip ' + w.status}><span class="dot"></span>{w.status === 'lesson' ? 'Lesson' : 'Outline'}</span><span class="lab">{w.lab}: {w.labTitle}</span></span>
+</a>
+))}
+</div>
+</div>
+))}
+</div>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="kicker">Who it is for</span><h2>Bring C++. We teach the GPU.</h2></div>
+<div class="split">
+<div class="panel"><h3>You will do well if you have</h3>
+<ul class="checks">
+<li><span><b>Solid C++:</b> classes, templates, RAII, the STL, CMake.</span></li>
+<li><span><b>Data structures:</b> hash maps, queues, complexity.</span></li>
+<li><span><b>Linear algebra:</b> matrix multiplication and dot products.</span></li>
+<li><span><b>An NVIDIA GPU</b> with compute capability 8.0 or newer, on Linux. <a href={base + 'syllabus/'} style="color:var(--cyan)">Details</a></span></li>
+</ul></div>
+<div class="panel" style="--accent:var(--orange)"><h3>You do not need</h3>
+<ul class="checks no">
+<li><span><b>CUDA or GPU experience:</b> weeks 4–7 start from the first kernel.</span></li>
+<li><span><b>Machine learning background:</b> every model concept is introduced when it is needed.</span></li>
+<li><span><b>Python or PyTorch:</b> reference outputs ship as golden files.</span></li>
+<li><span><b>A big GPU for most of it:</b> weeks 1–13 run in about 8 GB.</span></li>
+</ul></div>
+</div>
+</section>
+
+<section class="cta">
+<h2>Ready to write your first kernel?</h2>
+<p>Clone the starter, download a 2.7 GB model and build. Thirty minutes from now, you will be measuring your GPU.</p>
+<div class="ctas"><a class="btn primary" href={base + 'setup/'}>Set up your machine →</a><a class="btn" href={repo}>View on GitHub</a></div>
+</section>
+
+</div>
+<script>
+  // Stream the demo tokens in, like the engine does. The full text is in the HTML for no-JS readers.
+  const toks = [...document.querySelectorAll('#toks .tok')]
+  if (toks.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    toks.forEach(t => t.classList.add('hide'))
+    toks.forEach((t, i) => setTimeout(() => t.classList.remove('hide'), 700 + i * 230))
+  }
+</script>
 </Base>

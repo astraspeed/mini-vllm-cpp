@@ -1,18 +1,26 @@
 ---
 import '../style.css'
 import {base, repo} from '../data'
-const {title = 'Build an LLM inference engine in C++ and CUDA', description = 'A university course: build a vLLM-style LLM inference engine from scratch in C++ and CUDA, one tested lab at a time.', active = ''} = Astro.props
-const nav = [['Schedule', base + '#schedule', 'schedule'], ['Syllabus', base + 'syllabus/', 'syllabus'], ['Setup', base + 'setup/', 'setup'], ['Labs', base + 'labs/', 'labs']]
+const {title = 'Build an LLM inference engine in C++ and CUDA', description = 'An open course: build a vLLM-style LLM inference engine from scratch in C++ and CUDA, one tested lab at a time.', active = ''} = Astro.props
+const nav = [['Weeks', base + '#schedule', 'weeks'], ['Syllabus', base + 'syllabus/', 'syllabus'], ['Setup', base + 'setup/', 'setup'], ['Labs', base + 'labs/', 'labs']]
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{title} | mini-vllm-cpp | AstraSpeed</title><meta name="description" content={description}/>
+<meta name="theme-color" content="#050816"/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
 <meta property="og:image" content={new URL(base + 'logo.png', Astro.site).href}/><link rel="icon" href={base + 'logo.png'}/></head>
 <body>
-<header class="flex items-center justify-between">
-<a href={base} class="brand flex items-center"><img width="50" height="50" src={base + 'logo.png'} alt=""/>mini-vllm<span>-cpp</span></a>
-<nav class="flex gap-5 sm:gap-8">{nav.map(([label, href, key]) => <a href={href} aria-current={active === key ? 'page' : undefined}>{label}</a>)}<a href={repo}>GitHub ↗</a></nav>
-</header>
+<header class="site-header"><div class="wrap">
+<a href={base} class="brand"><img width="36" height="36" src={base + 'logo.png'} alt=""/><span>mini-vllm<em>-cpp</em></span></a>
+<nav class="nav" aria-label="Main">
+{nav.map(([label, href, key]) => <a href={href} aria-current={active === key ? 'page' : undefined}>{label}</a>)}
+<a class="gh" href={repo} aria-label="GitHub repository"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+</nav>
+</div></header>
 <main><slot/></main>
-<footer class="flex flex-wrap justify-between gap-5"><strong>An <a href="https://astraspeed.github.io/">AstraSpeed</a> course</strong><div class="flex gap-6"><a href="https://youtube.com/@AstraSpeed">YouTube ↗</a><a href="https://x.com/astraspeed">X ↗</a><a href={repo}>GitHub ↗</a></div></footer>
+<footer class="site-footer"><div class="wrap">
+<div>An open <a href="https://astraspeed.github.io/">AstraSpeed</a> course · MIT licensed</div>
+<div class="links"><a href="https://youtube.com/@AstraSpeed">YouTube</a><a href="https://x.com/astraspeed">X</a><a href={repo}>GitHub</a></div>
+</div></footer>
 </body></html>

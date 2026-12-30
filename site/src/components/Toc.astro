@@ -1,0 +1,23 @@
+---
+const {headings = []} = Astro.props
+const items = headings.filter(h => h.depth === 2 || h.depth === 3)
+---
+{items.length > 1 && (
+<nav class="toc" aria-label="On this page">
+<h4>On this page</h4>
+{items.map(h => <a class={h.depth === 3 ? 'd3' : ''} href={`#${h.slug}`}>{h.text}</a>)}
+</nav>
+)}
+<script>
+  // Highlight the section being read.
+  const links = [...document.querySelectorAll('.toc a')]
+  const targets = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean)
+  if (targets.length) {
+    const update = () => {
+      let cur = targets[0]
+      for (const t of targets) if (t.getBoundingClientRect().top < 220) cur = t
+      links.forEach(a => a.classList.toggle('on', a.hash.slice(1) === cur.id))
+    }
+    addEventListener('scroll', update, {passive: true}); update()
+  }
+</script>
