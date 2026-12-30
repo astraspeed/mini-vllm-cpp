@@ -249,6 +249,7 @@ background is assumed.
 
 ## License
 
-The engine code is provided for educational use. The model weights belong to
-their authors: Granite is licensed by IBM under Apache-2.0, and Moonlight by
-Moonshot AI under MIT.
+The engine code and the course material are released under the
+[MIT License](LICENSE). The model weights are not part of this repository and
+belong to their authors: Granite is licensed by IBM under Apache-2.0, and
+Moonlight by Moonshot AI under MIT.
