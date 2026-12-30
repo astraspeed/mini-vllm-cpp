@@ -1,7 +1,18 @@
 ---
 import Base from './Base.astro'
-const {frontmatter} = Astro.props
+import Toc from '../components/Toc.astro'
+const {frontmatter, headings} = Astro.props
 ---
 <Base title={frontmatter.title} description={frontmatter.description} active={frontmatter.active}>
-<article><p class="eyebrow">{frontmatter.eyebrow}</p><h1>{frontmatter.title}</h1><slot/></article>
+<div class="wrap doc no-side">
+<article class="prose">
+<header class="doc-hero">
+<span class="kicker">{frontmatter.eyebrow}</span>
+<h1>{frontmatter.title}</h1>
+<p>{frontmatter.description}</p>
+</header>
+<slot/>
+</article>
+<Toc headings={headings}/>
+</div>
 </Base>
