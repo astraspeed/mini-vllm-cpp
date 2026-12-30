@@ -1,0 +1,7 @@
+---
+import Base from './Base.astro'
+const {frontmatter} = Astro.props
+---
+<Base title={frontmatter.title} description={frontmatter.description} active={frontmatter.active}>
+<article><p class="eyebrow">{frontmatter.eyebrow}</p><h1>{frontmatter.title}</h1><slot/></article>
+</Base>

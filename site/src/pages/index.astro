@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro'
+import {weeks, base, repo} from '../data'
+---
+<Base active="home">
+<section class="hero grid items-center gap-10 lg:grid-cols-2">
+<div><p class="eyebrow">✦ &nbsp; A 15-week university course</p>
+<h1>Build vLLM<br/><span>from scratch.</span></h1>
+<p>Write a complete LLM inference engine in C++ and CUDA, from reading model files to serving many users at once. No CUDA experience needed.</p>
+<div class="flex gap-5 flex-wrap items-center mt-8"><a class="primary" href={base + 'setup/'}>Start with setup →</a><a href="#schedule">See the schedule ↓</a></div></div>
+<div class="demo">
+<div class="flex justify-between items-center"><b>Your engine, week 15</b><small>REAL OUTPUT</small></div>
+<pre><code>$ ./build/generate --model models/moonlight \
+    --chat "What is the capital of Japan?"
+The capital of Japan is Tokyo.
+
+$ ./build/bench --model models/granite-moe --latency
+decode=5.0 ms/token (≈200 tok/s)</code></pre>
+<p>Every line of it is yours: tokenizer, CUDA kernels, paged KV cache, continuous batching scheduler and an OpenAI-compatible server.</p>
+</div></section>
+
+<section id="about" style="margin-top:0">
+<h2>What you will build</h2>
+<div class="grid3">
+<div class="card pad"><small>Weeks 1–3</small><h3>Read a model</h3><p>Memory-map safetensors files, parse configs and write a byte-level BPE tokenizer that matches HuggingFace token for token.</p></div>
+<div class="card pad"><small>Weeks 4–8</small><h3>Learn CUDA by writing kernels</h3><p>From your first kernel to a tensor-core GEMM and a FlashAttention-style attention kernel, each checked against a CPU reference.</p></div>
+<div class="card pad"><small>Week 9</small><h3>Run a real model</h3><p>Wire the kernels into a Mixture-of-Experts transformer (IBM Granite) and reproduce HuggingFace’s output.</p></div>
+<div class="card pad"><small>Weeks 10–13</small><h3>Serve many users</h3><p>PagedAttention, continuous batching, chunked prefill, preemption, prefix caching, CUDA graphs and an HTTP server.</p></div>
+<div class="card pad"><small>Weeks 14–15</small><h3>Capstone: DeepSeek-V3 design</h3><p>Add Moonlight-16B: Multi-head Latent Attention, fine-grained experts and a tiktoken tokenizer, behind the same engine.</p></div>
+<div class="card pad"><small>Every week</small><h3>Measure everything</h3><p>Roofline estimates, benchmarks and profiles. You will know why your engine is as fast as it is.</p></div>
+</div>
+</section>
+
+<section id="schedule" style="margin-top:64px;padding-top:38px;border-top:1px solid var(--line)">
+<h2>Schedule</h2>
+<p>One lesson and one lab per week. Labs are self-paced inside the week and graded by automated tests. Weeks marked “outline” have their goals and lab defined; their full lesson text is still being written.</p>
+<table class="schedule">
+<thead><tr><th>Week</th><th>Topic</th><th>Lab</th></tr></thead>
+<tbody>{weeks.map(w => <tr>
+<td>{String(w.week).padStart(2, '0')}</td>
+<td><a href={`${base}weeks/${w.slug}/`}>{w.title}</a> <span class={'pill ' + w.status}>{w.status}</span><p>{w.summary}</p></td>
+<td>{w.lab ?? '—'}<p>{w.labTitle}</p></td>
+</tr>)}</tbody>
+</table>
+</section>
+
+<section style="margin-top:64px;padding-top:38px;border-top:1px solid var(--line)">
+<h2>Who it is for</h2>
+<p>Upper-level undergraduates and graduate students who are comfortable with C++ (classes, templates, RAII, the STL), basic data structures and linear algebra. You do not need prior CUDA, GPU or machine learning experience: the course teaches what it needs.</p>
+<p>The engine is pure C++20 and CUDA C++. There is no Python, PyTorch, cuBLAS or third-party GPU library anywhere in it. See the <a href={base + 'syllabus/'}>syllabus</a> for hardware, grading and policies, and the <a href={repo}>course repository</a> for the starter code.</p>
+</section>
+</Base>

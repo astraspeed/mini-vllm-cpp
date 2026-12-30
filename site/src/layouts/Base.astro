@@ -1,0 +1,18 @@
+---
+import '../style.css'
+import {base, repo} from '../data'
+const {title = 'Build an LLM inference engine in C++ and CUDA', description = 'A university course: build a vLLM-style LLM inference engine from scratch in C++ and CUDA, one tested lab at a time.', active = ''} = Astro.props
+const nav = [['Schedule', base + '#schedule', 'schedule'], ['Syllabus', base + 'syllabus/', 'syllabus'], ['Setup', base + 'setup/', 'setup'], ['Labs', base + 'labs/', 'labs']]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} | mini-vllm-cpp | AstraSpeed</title><meta name="description" content={description}/>
+<meta property="og:image" content={new URL(base + 'logo.png', Astro.site).href}/><link rel="icon" href={base + 'logo.png'}/></head>
+<body>
+<header class="flex items-center justify-between">
+<a href={base} class="brand flex items-center"><img width="50" height="50" src={base + 'logo.png'} alt=""/>mini-vllm<span>-cpp</span></a>
+<nav class="flex gap-5 sm:gap-8">{nav.map(([label, href, key]) => <a href={href} aria-current={active === key ? 'page' : undefined}>{label}</a>)}<a href={repo}>GitHub ↗</a></nav>
+</header>
+<main><slot/></main>
+<footer class="flex flex-wrap justify-between gap-5"><strong>An <a href="https://astraspeed.github.io/">AstraSpeed</a> course</strong><div class="flex gap-6"><a href="https://youtube.com/@AstraSpeed">YouTube ↗</a><a href="https://x.com/astraspeed">X ↗</a><a href={repo}>GitHub ↗</a></div></footer>
+</body></html>
