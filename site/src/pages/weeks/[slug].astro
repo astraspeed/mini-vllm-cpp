@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro'
+import {weeks, base, repo} from '../../data'
+export function getStaticPaths() {
+  return weeks.map((w, i) => ({params: {slug: w.slug}, props: {w, prev: weeks[i - 1], next: weeks[i + 1]}}))
+}
+const {w, prev, next} = Astro.props
+const {Content} = w
+---
+<Base title={`Week ${w.week}: ${w.title}`} description={w.summary}>
+<article>
+<p class="eyebrow">Week {w.week} &nbsp;/&nbsp; {w.lab ? `${w.lab}: ${w.labTitle}` : w.labTitle}</p>
+<h1>{w.title}</h1>
+<p><span class={'pill ' + w.status}>{w.status === 'lesson' ? 'Full lesson' : 'Outline: full lesson in preparation'}</span></p>
+<p>{w.summary}</p>
+{w.video && <iframe src={`https://www.youtube-nocookie.com/embed/${w.video}`} title={`Week ${w.week} video`} loading="lazy" allowfullscreen></iframe>}
+<Content/>
+<nav class="prevnext" aria-label="Weeks">
+{prev ? <a href={`${base}weeks/${prev.slug}/`}>← Week {prev.week}: {prev.title}</a> : <a href={`${base}#schedule`}>← Schedule</a>}
+{next ? <a href={`${base}weeks/${next.slug}/`}>Week {next.week}: {next.title} →</a> : <a href={repo}>Course repository ↗</a>}
+</nav>
+</article>
+</Base>
